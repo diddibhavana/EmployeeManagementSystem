@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Employees - Employee Management System{% endblock %}
+{% block page_title %}Employee Directory{% endblock %}
+
+{% block content %}
+<div class="card content-card mb-4">
+    <div class="card-body p-3 p-md-4">
+        <form method="get" action="{{ url_for('employees') }}" class="row g-2 align-items-center">
+            <div class="col-12 col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text"
+                           class="form-control"
+                           name="q"
+                           value="{{ search_query }}"
+                           placeholder="Search by ID, name, or department...">
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-3">
+                <select name="department" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                        <option value="{{ dept }}" {% if dept == department_filter %}selected{% endif %}>
+                            {{ dept }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-4 d-flex gap-2 justify-content-md-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-funnel me-1"></i> Filter
+                </button>
+                {% if search_query or department_filter %}
+                    <a href="{{ url_for('employees') }}" class="btn btn-outline-secondary">
+                        Clear
+                    </a>
+                {% endif %}
+                <a href="{{ url_for('add_employee') }}" class="btn btn-success ms-auto ms-md-0">
+                    <i class="bi bi-person-plus-fill me-1"></i> Add
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card content-card">
+    <div class="card-header bg-white py-3 px-4 d-flex align-items-center justify-content-between">
+        <h2 class="h6 fw-semibold mb-0">
+            All Employees
+            <span class="badge text-bg-secondary ms-1">{{ employees|length }}</span>
+        </h2>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4">ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Department</th>
+                    <th>Position</th>
+                    <th>Salary</th>
+                    <th>Joining Date</th>
+                    <th class="text-end pe-4">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if employees %}
+                    {% for emp in employees %}
+                        <tr>
+                            <td class="ps-4 fw-semibold text-muted">#{{ emp.employee_id }}</td>
+                            <td class="fw-medium">{{ emp.full_name }}</td>
+                            <td>{{ emp.email }}</td>
+                            <td>{{ emp.phone }}</td>
+                            <td><span class="badge dept-badge">{{ emp.department }}</span></td>
+                            <td>{{ emp.job_position }}</td>
+                            <td class="fw-medium">${{ "{:,.2f}".format(emp.salary) }}</td>
+                            <td class="text-muted">{{ emp.joining_date }}</td>
+                            <td class="text-end pe-4 text-nowrap">
+                                <a href="{{ url_for('edit_employee', employee_id=emp.employee_id) }}"
+                                   class="btn btn-sm btn-outline-primary me-1"
+                                   title="Edit employee">
+                                    <i class="bi bi-pencil-square"></i> Edit
+                                </a>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteConfirmModal"
+                                        data-delete-url="{{ url_for('delete_employee_route', employee_id=emp.employee_id) }}"
+                                        data-employee-name="{{ emp.full_name }}"
+                                        data-employee-id="{{ emp.employee_id }}"
+                                        title="Delete employee">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center py-5 text-muted">
+                            <i class="bi bi-search fs-3 d-block mb-2"></i>
+                            {% if search_query or department_filter %}
+                                No employees matched your search criteria.
+                            {% else %}
+                                No employee records found. Click <strong>Add</strong> to create one.
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block modals %}
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-semibold text-danger" id="deleteModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Deletion
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete
+                <strong id="deleteEmployeeName">this employee</strong>
+                (<span id="deleteEmployeeId" class="text-muted"></span>)?
+                This action cannot be undone.
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteEmployeeForm" method="post" action="#">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i> Delete Employee
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

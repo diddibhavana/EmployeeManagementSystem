@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Add Employee - Employee Management System{% endblock %}
+{% block page_title %}Add New Employee{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card content-card">
+            <div class="card-header bg-white py-3 px-4 d-flex align-items-center justify-content-between">
+                <h2 class="h6 fw-semibold mb-0">Employee Information</h2>
+                <a href="{{ url_for('employees') }}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Directory
+                </a>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" action="{{ url_for('add_employee') }}" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="full_name" class="form-label fw-medium">Full Name *</label>
+                            <input type="text"
+                                   class="form-control {% if errors.full_name %}is-invalid{% endif %}"
+                                   id="full_name"
+                                   name="full_name"
+                                   value="{{ form_data.get('full_name', '') }}"
+                                   placeholder="e.g., Jordan Lee"
+                                   required>
+                            {% if errors.full_name %}
+                                <div class="invalid-feedback">{{ errors.full_name }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="email" class="form-label fw-medium">Email Address *</label>
+                            <input type="email"
+                                   class="form-control {% if errors.email %}is-invalid{% endif %}"
+                                   id="email"
+                                   name="email"
+                                   value="{{ form_data.get('email', '') }}"
+                                   placeholder="e.g., jordan.lee@company.com"
+                                   required>
+                            {% if errors.email %}
+                                <div class="invalid-feedback">{{ errors.email }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="phone" class="form-label fw-medium">Phone Number *</label>
+                            <input type="tel"
+                                   class="form-control {% if errors.phone %}is-invalid{% endif %}"
+                                   id="phone"
+                                   name="phone"
+                                   value="{{ form_data.get('phone', '') }}"
+                                   placeholder="e.g., +1 555-234-5678"
+                                   required>
+                            {% if errors.phone %}
+                                <div class="invalid-feedback">{{ errors.phone }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="department" class="form-label fw-medium">Department *</label>
+                            <input type="text"
+                                   class="form-control {% if errors.department %}is-invalid{% endif %}"
+                                   id="department"
+                                   name="department"
+                                   value="{{ form_data.get('department', '') }}"
+                                   placeholder="e.g., Engineering"
+                                   required>
+                            {% if errors.department %}
+                                <div class="invalid-feedback">{{ errors.department }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="job_position" class="form-label fw-medium">Job Position *</label>
+                            <input type="text"
+                                   class="form-control {% if errors.job_position %}is-invalid{% endif %}"
+                                   id="job_position"
+                                   name="job_position"
+                                   value="{{ form_data.get('job_position', '') }}"
+                                   placeholder="e.g., Backend Developer"
+                                   required>
+                            {% if errors.job_position %}
+                                <div class="invalid-feedback">{{ errors.job_position }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-3">
+                            <label for="salary" class="form-label fw-medium">Salary (USD) *</label>
+                            <input type="number"
+                                   step="0.01"
+                                   min="0.01"
+                                   class="form-control {% if errors.salary %}is-invalid{% endif %}"
+                                   id="salary"
+                                   name="salary"
+                                   value="{{ form_data.get('salary', '') }}"
+                                   placeholder="75000.00"
+                                   required>
+                            {% if errors.salary %}
+                                <div class="invalid-feedback">{{ errors.salary }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-3">
+                            <label for="joining_date" class="form-label fw-medium">Joining Date *</label>
+                            <input type="date"
+                                   class="form-control {% if errors.joining_date %}is-invalid{% endif %}"
+                                   id="joining_date"
+                                   name="joining_date"
+                                   value="{{ form_data.get('joining_date', '') }}"
+                                   required>
+                            {% if errors.joining_date %}
+                                <div class="invalid-feedback">{{ errors.joining_date }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a href="{{ url_for('employees') }}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg me-1"></i> Save Employee
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

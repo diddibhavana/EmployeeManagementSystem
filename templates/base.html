@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Employee Management System{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-shell">
+        <!-- Sidebar Navigation -->
+        <aside id="adminSidebar" class="sidebar p-3">
+            <div class="d-flex align-items-center gap-2 px-2 py-3 mb-3 border-bottom border-secondary-subtle">
+                <span class="bg-primary text-white rounded-3 d-inline-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                    <i class="bi bi-people-fill fs-5"></i>
+                </span>
+                <div>
+                    <div class="brand-title fs-6 lh-sm">EMS Admin</div>
+                    <small class="text-secondary">Employee Portal</small>
+                </div>
+            </div>
+
+            <nav class="nav flex-column gap-1 flex-grow-1">
+                <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
+                   href="{{ url_for('dashboard') }}">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a class="nav-link {% if request.endpoint in ('employees', 'edit_employee') %}active{% endif %}"
+                   href="{{ url_for('employees') }}">
+                    <i class="bi bi-person-lines-fill"></i>
+                    <span>Employees</span>
+                </a>
+                <a class="nav-link {% if request.endpoint == 'add_employee' %}active{% endif %}"
+                   href="{{ url_for('add_employee') }}">
+                    <i class="bi bi-person-plus-fill"></i>
+                    <span>Add Employee</span>
+                </a>
+            </nav>
+
+            <div class="pt-3 mt-3 border-top border-secondary-subtle">
+                <form method="post" action="{{ url_for('logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline-light w-100 d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Logout</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-content">
+            <!-- Top Navigation Bar -->
+            <header class="topbar d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <button id="sidebarToggleBtn" type="button" class="btn btn-outline-secondary btn-sm d-lg-none" aria-label="Toggle navigation">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <h1 class="h5 mb-0 fw-semibold">{% block page_title %}Dashboard{% endblock %}</h1>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <a href="{{ url_for('add_employee') }}" class="btn btn-primary btn-sm d-none d-sm-inline-flex align-items-center gap-1">
+                        <i class="bi bi-plus-lg"></i>
+                        <span>New Employee</span>
+                    </a>
+                    <div class="d-flex align-items-center gap-2 text-muted small">
+                        <i class="bi bi-person-circle fs-5 text-primary"></i>
+                        <span class="fw-medium text-dark">{{ current_admin or 'Admin' }}</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Body -->
+            <main class="p-3 p-md-4 flex-grow-1">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show"
+                                 role="alert"
+                                 data-auto-dismiss="{{ 'true' if category in ('success', 'info') else 'false' }}">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    {% block modals %}{% endblock %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

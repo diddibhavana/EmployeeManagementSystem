@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Employee Management System{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<!-- Summary Statistic Cards -->
+<div class="row g-3 g-md-4 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between p-4">
+                <div>
+                    <div class="text-muted small fw-medium mb-1">Total Employees</div>
+                    <div class="h2 fw-bold mb-0">{{ stats.total_employees }}</div>
+                </div>
+                <div class="stat-icon bg-primary-subtle text-primary">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between p-4">
+                <div>
+                    <div class="text-muted small fw-medium mb-1">Departments</div>
+                    <div class="h2 fw-bold mb-0">{{ stats.department_count }}</div>
+                </div>
+                <div class="stat-icon bg-info-subtle text-info">
+                    <i class="bi bi-building-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between p-4">
+                <div>
+                    <div class="text-muted small fw-medium mb-1">Average Salary</div>
+                    <div class="h2 fw-bold mb-0">${{ "{:,.2f}".format(stats.average_salary or 0) }}</div>
+                </div>
+                <div class="stat-icon bg-success-subtle text-success">
+                    <i class="bi bi-currency-dollar"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recently Added Employees -->
+    <div class="col-12 col-xl-8">
+        <div class="card content-card h-100">
+            <div class="card-header bg-white py-3 px-4 d-flex align-items-center justify-content-between">
+                <h2 class="h6 fw-semibold mb-0">Recently Added Employees</h2>
+                <a href="{{ url_for('employees') }}" class="btn btn-sm btn-outline-primary">
+                    View All
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">ID</th>
+                            <th>Full Name</th>
+                            <th>Department</th>
+                            <th>Position</th>
+                            <th>Salary</th>
+                            <th class="pe-4">Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if stats.recent_employees %}
+                            {% for emp in stats.recent_employees %}
+                                <tr>
+                                    <td class="ps-4 fw-semibold text-muted">#{{ emp.employee_id }}</td>
+                                    <td>
+                                        <div class="fw-medium">{{ emp.full_name }}</div>
+                                        <small class="text-muted">{{ emp.email }}</small>
+                                    </td>
+                                    <td><span class="badge dept-badge">{{ emp.department }}</span></td>
+                                    <td>{{ emp.job_position }}</td>
+                                    <td class="fw-medium">${{ "{:,.2f}".format(emp.salary) }}</td>
+                                    <td class="pe-4 text-muted">{{ emp.joining_date }}</td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                    No employees added yet.
+                                    <a href="{{ url_for('add_employee') }}" class="ms-1">Add your first employee</a>.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Department Breakdown -->
+    <div class="col-12 col-xl-4">
+        <div class="card content-card h-100">
+            <div class="card-header bg-white py-3 px-4">
+                <h2 class="h6 fw-semibold mb-0">Departments Overview</h2>
+            </div>
+            <div class="card-body p-4">
+                {% if stats.department_breakdown %}
+                    <div class="list-group list-group-flush">
+                        {% for dept in stats.department_breakdown %}
+                            <div class="list-group-item px-0 d-flex align-items-center justify-content-between">
+                                <div>
+                                    <div class="fw-medium">{{ dept.department }}</div>
+                                    <small class="text-muted">Avg: ${{ "{:,.2f}".format(dept.average_salary) }}</small>
+                                </div>
+                                <span class="badge text-bg-light border">
+                                    {{ dept.employee_count }} {{ 'employee' if dept.employee_count == 1 else 'employees' }}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-0">Department statistics will appear once employees are added.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
